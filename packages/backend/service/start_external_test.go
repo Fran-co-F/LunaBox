@@ -1,6 +1,7 @@
 package service
 
 import (
+	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -8,27 +9,27 @@ import (
 )
 
 func TestBuildExternalLaunchCandidates(t *testing.T) {
-	dirs := map[string]bool{"/steam/common/Aokana": true}
+	dirs := map[string]bool{filepath.FromSlash("/steam/common/Aokana"): true}
 	isDir := func(path string) bool { return dirs[path] }
 
 	got := buildExternalLaunchCandidates([]externalLaunchGame{
-		{ID: "vn", Path: "/games/subahibi/BGI.exe"},
-		{ID: "saved-name", Path: "/games/sakutoki/sakuranotoki.exe", ProcessName: "sakuranotoki.ex"},
-		{ID: "same-name", Path: "/games/wa2/WA2.exe", ProcessName: "wa2.exe"},
-		{ID: "game-dir", Path: "/games/ch/cmd.exe", GameDirectory: "/games/ch/game", ProcessName: "CHAOSHEAD.exe"},
-		{ID: "same-dir", Path: "/games/sg/sg.exe", GameDirectory: "/games/sg/"},
-		{ID: "steam-folder", Path: "/steam/common/Aokana", ProcessName: "Aokana.exe"},
-		{ID: "folder-without-name", Path: "/steam/common/Aokana"},
+		{ID: "vn", Path: filepath.FromSlash("/games/subahibi/BGI.exe")},
+		{ID: "saved-name", Path: filepath.FromSlash("/games/sakutoki/sakuranotoki.exe"), ProcessName: "sakuranotoki.ex"},
+		{ID: "same-name", Path: filepath.FromSlash("/games/wa2/WA2.exe"), ProcessName: "wa2.exe"},
+		{ID: "game-dir", Path: filepath.FromSlash("/games/ch/cmd.exe"), GameDirectory: filepath.FromSlash("/games/ch/game"), ProcessName: "CHAOSHEAD.exe"},
+		{ID: "same-dir", Path: filepath.FromSlash("/games/sg/sg.exe"), GameDirectory: filepath.FromSlash("/games/sg/")},
+		{ID: "steam-folder", Path: filepath.FromSlash("/steam/common/Aokana"), ProcessName: "Aokana.exe"},
+		{ID: "folder-without-name", Path: filepath.FromSlash("/steam/common/Aokana")},
 		{ID: "no-path", Path: "   "},
 	}, isDir)
 
 	want := []externalLaunchCandidate{
-		{GameID: "vn", Names: []string{"bgi.exe"}, Dirs: []string{"/games/subahibi"}},
-		{GameID: "saved-name", Names: []string{"sakuranotoki.exe", "sakuranotoki.ex"}, Dirs: []string{"/games/sakutoki"}},
-		{GameID: "same-name", Names: []string{"wa2.exe"}, Dirs: []string{"/games/wa2"}},
-		{GameID: "game-dir", Names: []string{"cmd.exe", "chaoshead.exe"}, Dirs: []string{"/games/ch", "/games/ch/game"}},
-		{GameID: "same-dir", Names: []string{"sg.exe"}, Dirs: []string{"/games/sg"}},
-		{GameID: "steam-folder", Names: []string{"aokana.exe"}, Dirs: []string{"/steam/common/Aokana"}},
+		{GameID: "vn", Names: []string{"bgi.exe"}, Dirs: []string{filepath.FromSlash("/games/subahibi")}},
+		{GameID: "saved-name", Names: []string{"sakuranotoki.exe", "sakuranotoki.ex"}, Dirs: []string{filepath.FromSlash("/games/sakutoki")}},
+		{GameID: "same-name", Names: []string{"wa2.exe"}, Dirs: []string{filepath.FromSlash("/games/wa2")}},
+		{GameID: "game-dir", Names: []string{"cmd.exe", "chaoshead.exe"}, Dirs: []string{filepath.FromSlash("/games/ch"), filepath.FromSlash("/games/ch/game")}},
+		{GameID: "same-dir", Names: []string{"sg.exe"}, Dirs: []string{filepath.FromSlash("/games/sg")}},
+		{GameID: "steam-folder", Names: []string{"aokana.exe"}, Dirs: []string{filepath.FromSlash("/steam/common/Aokana")}},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("candidates:\n got %+v\nwant %+v", got, want)
